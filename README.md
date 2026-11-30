@@ -2,17 +2,16 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/ubuntu-dev-box?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=ubuntu-dev-box)
 
-This template gives you an always-on Ubuntu 26.04 dev box with [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and the [OpenAI Codex CLI](https://github.com/openai/codex) pre-installed. Open your Railway domain for a terminal in the browser, or SSH in through Railway's TCP proxy. The browser terminal is a `tmux` session, so a job you start from your laptop is still running when you reconnect from your phone. Your home directory lives on a volume, so repos, agent logins, GitHub auth and dotfiles survive every redeploy.
+This template gives you an always-on Ubuntu 26.04 dev box with [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and the [OpenAI Codex CLI](https://github.com/openai/codex) pre-installed. Open your Railway domain for a terminal in the browser, or from your own terminal with `railway ssh`. The browser terminal is a `tmux` session, so a job you start from your laptop is still running when you reconnect from your phone. Your home directory lives on a volume, so repos, agent logins, GitHub auth and dotfiles survive every redeploy.
 
 ## About Hosting an Ubuntu Dev Box
 
-One service, one volume. The image ships `claude`, `codex`, `git`, `gh`, Node 24, Python 3 + `uv`, `tmux`, [`tuios`](https://github.com/Gaurav-Gosain/tuios), `ripgrep`, `jq`, `vim`, build tools and an OpenSSH server. A `ttyd` web terminal (basic-auth gated) opens a `tmux` session named `main`; `sshd` (password or key) gives you a shell, and `tmux attach -t main` joins the same session. SSH host keys are stored on the volume, so your client never sees a "host key changed" warning after a redeploy. Both agents are optional: the box is a plain Ubuntu shell until you sign one in.
+One service, one volume. The image ships `claude`, `codex`, `git`, `gh`, Node 24, Python 3 + `uv`, `tmux`, [`tuios`](https://github.com/Gaurav-Gosain/tuios), `ripgrep`, `jq`, `vim`, build tools. A `ttyd` web terminal (basic-auth gated) opens a `tmux` session named `main`; `railway ssh` gives you a shell from your own terminal, and `tmux attach -t main` joins the same session. Both agents are optional: the box is a plain Ubuntu shell until you sign one in.
 
 ## Common Use Cases
 
 - Run Claude Code or Codex 24/7 on a task without keeping your laptop open
 - Code from an iPad, Chromebook or phone: the browser terminal needs no SSH client
-- A remote dev machine for VS Code Remote-SSH, Cursor or any editor that speaks SSH
 - Keep a persistent workspace for side projects that is reachable from anywhere
 
 ## Dependencies for Ubuntu Dev Box Hosting
@@ -31,7 +30,7 @@ One service, one volume. The image ships `claude`, `codex`, `git`, `gh`, Node 24
 
 **First use:** open your Railway domain and log in with `WEB_USER` and the generated `WEB_PASSWORD` (service Variables tab). You are in a `tmux` session named `main`; close the tab, reopen it, and everything is still there.
 
-**SSH:** Railway creates a TCP proxy for port 22 on deploy. Copy the host and port from Settings → Networking and run `ssh root@<host> -p <port>` with `ROOT_PASSWORD`, or add your public key to `AUTHORIZED_KEYS` and clear `ROOT_PASSWORD` for key-only login.
+**From your own terminal:** install the [Railway CLI](https://docs.railway.com/guides/cli), run `railway link` in any folder and pick this project, then `railway ssh`. Run `tmux attach -t main` there to join the browser's session. The box runs no SSH server of its own: Railway's rules don't allow one, and `railway ssh` needs no open port or password.
 
 **Sign the agents in** (either, both or neither):
 

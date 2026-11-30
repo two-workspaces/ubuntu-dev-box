@@ -23,6 +23,10 @@ fi
 cp -an /opt/skel/. /root/ 2>/dev/null || true
 mkdir -p /root/.ssh /root/src && chmod 700 /root/.ssh || log "warning: can't write /root (is the volume full?)"
 
+# No SSH server unless the service sets ROOT_PASSWORD or AUTHORIZED_KEYS. Railway's rules
+# don't allow SSH daemons, so new deploys use the web terminal and `railway ssh`; deploys
+# made before 2026-11-30 carry ROOT_PASSWORD and keep the SSH they had.
+if [ -n "${ROOT_PASSWORD:-}${AUTHORIZED_KEYS:-}" ]; then
 # Persist SSH host keys on the volume so clients don't see "host key changed" after redeploys.
 mkdir -p /root/.ssh-host
 for t in rsa ed25519; do
@@ -58,6 +62,9 @@ if [ "$PORT" = 22 ]; then
   log "PORT is 22, which SSH uses: the web terminal takes it and sshd is not started"
 else
   /usr/sbin/sshd || log "warning: sshd did not start; the web terminal still works"
+fi
+else
+log "SSH server off (no ROOT_PASSWORD or AUTHORIZED_KEYS): use the web terminal or \`railway ssh\`"
 fi
 
 # Make service variables visible to SSH sessions too (sshd strips the environment).
@@ -155,7 +162,7 @@ case "$mux" in
   *) log "MULTIPLEXER='${MULTIPLEXER}' is not tmux or tuios, using tmux"; mux=tmux; term_cmd='exec tmux new -A -s main' ;;
 esac
 
-echo "== dev-box ready: web terminal on :${PORT} ($mux), sshd on :22, claude $(claude --version 2>/dev/null), $(codex --version 2>/dev/null), $(tuios --version 2>/dev/null | head -1)"
+echo "== dev-box ready: web terminal on :${PORT} ($mux)$(pgrep -x sshd >/dev/null && echo ", sshd on :22"), claude $(claude --version 2>/dev/null), $(codex --version 2>/dev/null), $(tuios --version 2>/dev/null | head -1)"
 # Web terminal: ttyd with basic auth, each tab attaches to the same session, in ~.
 cd /root
 start_ttyd() {
