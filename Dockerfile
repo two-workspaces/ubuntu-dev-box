@@ -1,9 +1,9 @@
 FROM ubuntu:26.04
 
 # upgrade: npm @anthropic-ai/claude-code
-ARG CLAUDE_CODE_VERSION=2.1.330
+ARG CLAUDE_CODE_VERSION=2.1.358
 # upgrade: npm @openai/codex
-ARG CODEX_VERSION=0.171.0
+ARG CODEX_VERSION=0.180.0
 
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 PORT=7681
 
